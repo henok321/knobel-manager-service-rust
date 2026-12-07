@@ -76,7 +76,9 @@ ENVIRONMENT=local DATABASE_URL=postgres://... FIREBASE_SECRET=<base64 service ac
 - Request logs carry method, path and status; there is no per-request ID in the log context.
 - Malformed JSON bodies answer with axum's message inside the usual `{"error": …}` envelope instead of
   the Go wording.
-- Migrations are applied by `src/migrations.rs`, not goose; only Up files are supported.
+- Migrations are applied by `src/migrations.rs`, not goose (Go-only) and not `sqlx::migrate!` or
+  `refinery`: those keep their own history table and would re-run everything on a Go-migrated
+  database. Only Up files are supported.
 
 ## Conventions
 

@@ -65,6 +65,10 @@ The image is a static musl binary on `gcr.io/distroless/static-debian12`, runnin
 files in version order and records them in `goose_db_version`, so a database can move between the Go
 and the Rust service without re-running anything.
 
+No migration crate is used on purpose: goose is Go-only, and `sqlx::migrate!`, `refinery` and
+`sea-orm-migration` each keep their own history table, which would re-apply every migration on a
+database the Go service already migrates — and fail on the first `CREATE TYPE`.
+
 ## Differences from the Go service
 
 - No Prometheus `/metrics` endpoint; request logs have no request ID.
