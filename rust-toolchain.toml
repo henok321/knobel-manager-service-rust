@@ -1,0 +1,5 @@
+# Always the newest stable. `rustup update stable` pulls new lints; fix them, never relax them.
+[toolchain]
+channel = "stable"
+components = ["clippy", "rustfmt"]
+profile = "minimal"

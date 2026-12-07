@@ -1,0 +1,57 @@
+name: Mutants diff
+permissions:
+  contents: read
+# Diff-scoped mutation run on pull requests that change Rust code or its build inputs, selection in
+# .github/mutants-in-diff.sh. A change to the workflow or the selector itself starts the run. The
+# full-workspace run stays manual: .github/workflows/mutants.yml.
+on:
+  pull_request:
+    paths:
+      - '**.rs'
+      - '**/Cargo.toml'
+      - '**/Cargo.lock'
+      - 'rust-toolchain.toml'
+      - '.cargo/*'
+      - '.github/mutants-in-diff.sh'
+      - '.github/workflows/mutants-diff.yml'
+
+# A push to the PR starts a new run in place of the stale one instead of queueing behind it.
+concurrency:
+  group: mutants-diff-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  mutants:
+    runs-on: ubuntu-latest
+    # A diff-scoped run mutates only changed code: build, baseline tests, then the mutants in the
+    # diff. 120 minutes covers about 180 mutants across both runs (about 140 s per mutant per job,
+    # measured on iam) plus the one or two baselines and setup; the 1440-minute run is manual mutants.yml.
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        # .github/mutants-in-diff.sh selects against the merge base of the PR, a shallow clone has none.
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install cargo-mutants
+        run: |
+          curl -fsSL -o /tmp/cargo-mutants.tar.gz https://github.com/sourcefrog/cargo-mutants/releases/download/v27.1.0/cargo-mutants-x86_64-unknown-linux-gnu.tar.gz
+          echo "dfe6dc37d0342c891d2829b5a695aa57c2d0edecef7e7d0399a30cc6e206411e  /tmp/cargo-mutants.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/cargo-mutants.tar.gz -C "${CARGO_HOME:-$HOME/.cargo}/bin" cargo-mutants
+      - name: Mutation-test the diff against the PR base
+        # A missed mutant exits nonzero, so a missed mutant fails the job. The diff pins to the event's
+        # base SHA, so pushes after the run starts do not move the base, and no branch name reaches the
+        # command line through ${{ }} interpolation.
+        run: sh .github/mutants-in-diff.sh "$BASE_SHA"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      # mutants.out* and not just mutants.out: a change touching code and its tests runs cargo-mutants
+      # twice (--in-diff, then --file); the second run moves the first result to mutants.out.old.
+      # if-no-files-found: ignore: a PR without a '*.rs' change leaves nothing to upload, which is fine.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutants.out
+          path: mutants.out*
+          if-no-files-found: ignore

@@ -1,0 +1,67 @@
+name: Kani
+permissions:
+  contents: read
+# Kani proof checking, manual only. kani-verifier and the Kani bundle are
+# pinned; with no `#[kani::proof]` harness in the tree this job passes with a
+# message, so add harnesses before it can prove anything.
+on:
+  workflow_dispatch:
+
+jobs:
+  kani:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Count Kani harnesses
+        # Prefix match, so #[kani::proof_for_contract] counts too. Tracked files
+        # only. A lower bound, not the full story: a harness written as
+        # `use kani::proof; #[proof]` is not counted, and a harness behind a
+        # wrong cfg gate is counted but never compiled, which the total check
+        # after `cargo kani` catches. The count travels with the source: a
+        # harness deleted on purpose changes it, so PR review, not this job,
+        # decides whether a proof was meant to go.
+        run: |
+          set -o pipefail
+          # git grep exits 1 on no matches: allowed. Any other failure fails the step,
+          # so a broken index cannot silently disable the count.
+          n=$({ git grep -h -E '^[[:space:]]*#\[kani::proof' -- '*.rs' || test $? -eq 1; } | wc -l | tr -d ' ')
+          echo "count=$n" >> "$GITHUB_OUTPUT"
+        id: harnesses
+      - name: Install kani-verifier
+        run: cargo install --locked kani-verifier --version 0.68.0
+      - name: Download Kani bundle
+        run: |
+          curl -fsSL -o /tmp/kani.tar.gz https://github.com/model-checking/kani/releases/download/kani-0.68.0/kani-0.68.0-x86_64-unknown-linux-gnu.tar.gz
+          echo "32e2b484d73ede0bbf64a2cf0879c4259422497d8aec4ee67d448de9ae7843d3  /tmp/kani.tar.gz" | sha256sum -c -
+      - run: cargo kani setup --use-local-bundle /tmp/kani.tar.gz
+      # `cargo kani` always runs: it verifies every compiled harness and exits
+      # non-zero on a failure, and the step reports its status together with
+      # the parsed summary. A hidden harness cannot fail the run on its own (it
+      # is never compiled), so the summary is checked against the attribute
+      # count: fewer harnesses run than `#[kani::proof]` attributes exist means
+      # one sits behind a wrong cfg gate. Zero harnesses pass with a message.
+      - name: cargo kani
+        run: |
+          set -o pipefail
+          set +e
+          cargo kani 2>&1 | tee /tmp/kani.log
+          kani_status=$?
+          set -e
+          summary=$(grep -oE 'Complete - [0-9]+ successfully verified harnesses, [0-9]+ failures, [0-9]+ total\.' /tmp/kani.log || true)
+          if [ -n "$summary" ]; then
+            total=$(printf '%s' "$summary" | sed -E 's/.* ([0-9]+) total\./\1/')
+            failures=$(printf '%s' "$summary" | sed -E 's/.* ([0-9]+) failures.*/\1/')
+          else
+            total=0
+            failures=0
+          fi
+          n='${{ steps.harnesses.outputs.count }}'
+          if [ "$kani_status" -ne 0 ] || [ "$failures" -gt 0 ] || [ "$total" -lt "$n" ]; then
+            echo "kani: cargo kani exit $kani_status; expected at least $n harnesses, got $total ($failures failures). ${summary:-No proof harnesses were found to verify.}" >&2
+            exit 1
+          fi
+          if [ "$total" = 0 ]; then
+            echo 'no Kani harnesses'
+          fi

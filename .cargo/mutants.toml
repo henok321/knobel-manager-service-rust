@@ -1,0 +1,4 @@
+# Mutants are throwaway builds: a deleted body leaves unused parameters, which
+# the denied lint set would turn into "unviable". Lints stay enforced by Clippy.
+cap_lints = true
+profile = "mutants"

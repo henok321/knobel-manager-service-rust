@@ -1,0 +1,40 @@
+[advisories]
+yanked = "deny"
+# All three come with `firebase-admin` and none has a fixed release:
+# - RUSTSEC-2023-0071 (rsa): Marvin needs RSA *decryption*; we only verify signatures.
+# - RUSTSEC-2026-0387 (p384): Firebase signs ID tokens with RS256, ES384 is never reached.
+# - RUSTSEC-2026-0620 (ed25519-dalek): needs an explicit AVX-512 `--cfg`, which this build rejects
+#   anyway (no `target-cpu=native`).
+ignore = ["RUSTSEC-2023-0071", "RUSTSEC-2026-0387", "RUSTSEC-2026-0620"]
+
+[licenses]
+private = { ignore = true }
+confidence-threshold = 0.8
+unused-allowed-license = "allow"
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "MIT",
+    "MIT-0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+    "CC0-1.0",
+    # webpki-roots ships Mozilla's certificate list, not code.
+    "CDLA-Permissive-2.0",
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+
+# Crates that std replaces, such as `lazy_static` or `once_cell`, fail the check.
+# No workspace-wide `rust-version` exists: the toolchain tracks stable.
+[bans.std-replacements]
+ignore-rust-version = "workspace"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

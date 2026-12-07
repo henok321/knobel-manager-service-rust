@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Knobel Manager API Docs</title>
+  <meta content="text/html; charset=utf-8"/>
+  <link crossorigin="anonymous"
+        href="https://unpkg.com/swagger-ui-dist@5.32.13/swagger-ui.css"
+        integrity="sha384-tRpWwikYYdk1+1Mu0osh0Tz/Ay5xgS+s/Nf2Aa7GVAFtZLFdJlAbozfrq4g+xHBK"
+        rel="stylesheet"/>
+  <style>body {
+    margin: 0;
+  }
+
+  #swagger-ui {
+    height: 100vh;
+  }</style>
+</head>
+<body>
+<div id="swagger-ui"></div>
+<script crossorigin="anonymous"
+        integrity="sha384-PsJla434CobCNv3y1K4wRavOqkUAvwGEQEfbUmI98CCqqGCJsmuDsgIjM6ZQQODP"
+        src="https://unpkg.com/swagger-ui-dist@5.32.13/swagger-ui-bundle.js"></script>
+<script>
+  globalThis.ui = SwaggerUIBundle({
+    url: '/openapi.yaml',
+    dom_id: '#swagger-ui',
+    presets: [SwaggerUIBundle.presets.apis],
+    layout: 'BaseLayout'
+  });
+</script>
+</body>
+</html>

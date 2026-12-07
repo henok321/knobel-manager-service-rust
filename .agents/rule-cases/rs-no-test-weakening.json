@@ -1,0 +1,14 @@
+[
+["rs-no-test-weakening", "edit", "src/main.rs", "#[test]\n#[ignore]\nfn greets() {}", true],
+["rs-no-test-weakening", "edit", "tests/cli.rs", "#[ignore = \"flaky\"]", true],
+["rs-no-test-weakening", "edit", "src/main.rs", "assert!(true);", true],
+["rs-no-test-weakening", "write", "tests/cli.rs", "debug_assert!(true, \"ok\");", true],
+["rs-no-test-weakening", "edit", "src/main.rs", "#[should_panic]\nfn panics() {}", true],
+["rs-no-test-weakening", "edit", "src/main.rs", "#[cfg(false)]\n#[test]\nfn greets() {}", true],
+["rs-no-test-weakening", "edit", "src/main.rs", "#[cfg(any())]\nmod tests {}", true],
+["rs-no-test-weakening", "edit", "src/main.rs", "#[should_panic(expected = \"index out of bounds\")]", false],
+["rs-no-test-weakening", "edit", "src/main.rs", "assert!(trusted);", false],
+["rs-no-test-weakening", "edit", "src/main.rs", "#[cfg(any(unix, windows))]", false],
+["rs-no-test-weakening", "edit", "src/main.rs", "let ignored = 1;", false],
+["rs-no-test-weakening", "edit", "README.md", "#[ignore]", false]
+]

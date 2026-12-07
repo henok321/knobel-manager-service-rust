@@ -1,0 +1,8 @@
+# Allow-list: only what the build needs. Also keeps rust-toolchain.toml out,
+# so the image builds with its own newest stable toolchain.
+*
+!Cargo.toml
+!Cargo.lock
+!openapi
+!src
+!db_migration

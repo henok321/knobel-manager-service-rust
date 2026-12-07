@@ -1,0 +1,2907 @@
+[
+  [
+    "rs-expect-not-allow",
+    "edit",
+    "src/main.rs",
+    "#[allow(dead_code)]\nfn f() {}",
+    true
+  ],
+  [
+    "rs-expect-not-allow",
+    "edit",
+    "src/main.rs",
+    "#[expect(dead_code, reason = \"x\")]\nfn f() {}",
+    false
+  ],
+  [
+    "rs-no-unwrap",
+    "edit",
+    "src/main.rs",
+    "let x = y.unwrap();",
+    true
+  ],
+  [
+    "rs-no-unwrap",
+    "edit",
+    "src/main.rs",
+    "let x = y.unwrap_or_default();",
+    false
+  ],
+  [
+    "rs-no-debris",
+    "edit",
+    "src/main.rs",
+    "println!(\"hi\");",
+    true
+  ],
+  [
+    "rs-no-debris",
+    "edit",
+    "src/main.rs",
+    "writeln!(out, \"hi\")?;",
+    false
+  ],
+  [
+    "rs-no-debris",
+    "edit",
+    "src/main.rs",
+    "todo!()",
+    true
+  ],
+  [
+    "rs-no-unsafe",
+    "edit",
+    "src/main.rs",
+    "unsafe { ptr.read() }",
+    true
+  ],
+  [
+    "rs-no-unsafe",
+    "edit",
+    "src/main.rs",
+    "// unsafe_code is forbidden",
+    false
+  ],
+  [
+    "rs-no-as-cast",
+    "edit",
+    "src/main.rs",
+    "let y = x as u32;",
+    true
+  ],
+  [
+    "rs-no-as-cast",
+    "edit",
+    "src/main.rs",
+    "use foo as bar;",
+    false
+  ],
+  [
+    "rs-modern-crates",
+    "edit",
+    "src/main.rs",
+    "lazy_static! { }",
+    true
+  ],
+  [
+    "rs-modern-crates",
+    "edit",
+    "Cargo.toml",
+    "async-trait = \"0.1\"",
+    true
+  ],
+  [
+    "rs-modern-crates",
+    "edit",
+    "src/main.rs",
+    "static X: LazyLock<u8> = LazyLock::new(|| 1);",
+    false
+  ],
+  [
+    "rs-no-unwrap",
+    "edit",
+    "README.md",
+    "y.unwrap()",
+    false
+  ],
+  [
+    "cargo-no-lint-weakening",
+    "edit",
+    "Cargo.toml",
+    "pedantic = { level = \"warn\", priority = -1 }",
+    false
+  ],
+  [
+    "cargo-no-lint-weakening",
+    "edit",
+    "Cargo.toml",
+    "cast_sign_loss = \"allow\"",
+    true
+  ],
+  [
+    "cargo-no-lint-weakening",
+    "edit",
+    "clippy.toml",
+    "too-many-lines-threshold = 200",
+    true
+  ],
+  [
+    "cargo-no-lint-weakening",
+    "edit",
+    "Cargo.toml",
+    "unwrap_used = \"deny\"",
+    false
+  ],
+  [
+    "cargo-add-not-memory",
+    "edit",
+    "Cargo.toml",
+    "serde = { version = \"1.0\", features = [\"derive\"] }",
+    true
+  ],
+  [
+    "cargo-add-not-memory",
+    "edit",
+    "Cargo.toml",
+    "tokio = \"1\"",
+    true
+  ],
+  [
+    "cargo-add-not-memory",
+    "edit",
+    "Cargo.toml",
+    "edition = \"2024\"",
+    false
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\":\"git commit --no-verify -m x\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\":\"cargo clippy -- -A clippy::pedantic\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\":\"cargo clippy --all-targets -- -D warnings\"}",
+    false
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\":\"git add src && git commit -m \\\"feat: x\\\"\"}",
+    true
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\":\"cargo fmt --all && git commit -m \\\"feat: x\\\"\"}",
+    false
+  ],
+  [
+    "rs-no-discarded-errors",
+    "edit",
+    "src/main.rs",
+    "let _ = tx.send(1);",
+    true
+  ],
+  [
+    "rs-no-discarded-errors",
+    "edit",
+    "src/main.rs",
+    ".map_err(|_| Error::Io)?",
+    true
+  ],
+  [
+    "rs-no-discarded-errors",
+    "edit",
+    "src/main.rs",
+    "file.flush().ok();",
+    true
+  ],
+  [
+    "rs-no-discarded-errors",
+    "edit",
+    "src/main.rs",
+    "let _guard = lock(); x.ok_or(E)?;",
+    false
+  ],
+  [
+    "rs-doc-backticks",
+    "edit",
+    "src/main.rs",
+    "/// Returns the user_id for a handle.\nfn f() {}",
+    true
+  ],
+  [
+    "rs-doc-backticks",
+    "edit",
+    "src/main.rs",
+    "/// Loads via Config::load.\nfn f() {}",
+    true
+  ],
+  [
+    "rs-doc-backticks",
+    "edit",
+    "src/main.rs",
+    "/// Returns the `user_id` for a handle.\nfn f() {}",
+    false
+  ],
+  [
+    "rs-doc-backticks",
+    "edit",
+    "src/main.rs",
+    "/// Returns the user id.\nlet user_id = 1;",
+    false
+  ],
+  [
+    "rs-pub-crate",
+    "edit",
+    "src/main.rs",
+    "pub(crate) fn f() {}",
+    true
+  ],
+  [
+    "rs-pub-crate",
+    "edit",
+    "src/main.rs",
+    "pub fn f() {}",
+    false
+  ],
+  [
+    "rs-literal-str-return",
+    "edit",
+    "src/main.rs",
+    "fn name(&self) -> &str {\n    \"x\"\n}",
+    true
+  ],
+  [
+    "rs-literal-str-return",
+    "edit",
+    "src/main.rs",
+    "fn name(&self) -> &str {\n    &self.name\n}",
+    false
+  ],
+  [
+    "rs-literal-str-return",
+    "edit",
+    "src/main.rs",
+    "fn name(&self) -> &'static str { \"x\" }",
+    false
+  ],
+  [
+    "rs-test-assert-result",
+    "edit",
+    "src/main.rs",
+    "assert!(parse(\"1\").is_ok());",
+    true
+  ],
+  [
+    "rs-test-assert-result",
+    "edit",
+    "src/main.rs",
+    "assert!(r.is_err(), \"msg\");",
+    true
+  ],
+  [
+    "rs-test-assert-result",
+    "edit",
+    "src/main.rs",
+    "assert!(opt.is_some());",
+    false
+  ],
+  [
+    "rs-env-mutation",
+    "edit",
+    "src/main.rs",
+    "std::env::set_var(\"A\", \"1\");",
+    true
+  ],
+  [
+    "rs-env-mutation",
+    "edit",
+    "src/main.rs",
+    "let v = std::env::var(\"A\");",
+    false
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\":\"cargo test 2>&1 | tail -20\"}",
+    true
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\":\"cargo test 2>&1 | grep -E 'test result'\"}",
+    false
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\":\"sed -i '' 's/Foo/Bar/g' src/main.rs\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\":\"cat > src/lib.rs <<EOF\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\":\"sed -n 1,20p src/main.rs\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\":\"git add -A && git commit -m x\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\":\"git add .\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\":\"git push --force origin feat\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\":\"git push -f\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\":\"git checkout -- .\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\":\"git push --force-with-lease origin feat\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\":\"git add src/main.rs Cargo.toml\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\":\"git add .agents/rules/x.md\"}",
+    false
+  ],
+  [
+    "claim-pre-existing",
+    "text",
+    null,
+    "The clippy failure is pre-existing and unrelated.",
+    true
+  ],
+  [
+    "claim-pre-existing",
+    "text",
+    null,
+    "Die Warnung war schon vorher da.",
+    true
+  ],
+  [
+    "claim-pre-existing",
+    "text",
+    null,
+    "Clippy passes with zero warnings.",
+    false
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Soll ich die Logs in Loki pr\u00fcfen?",
+    true
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Want me to run the tests?",
+    true
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Soll ich PR 12 mergen?",
+    false
+  ],
+  [
+    "claim-without-evidence",
+    "text",
+    null,
+    "Das sollte jetzt funktionieren.",
+    true
+  ],
+  [
+    "claim-without-evidence",
+    "text",
+    null,
+    "All tests passed.",
+    true
+  ],
+  [
+    "claim-without-evidence",
+    "text",
+    null,
+    "cargo test: 3 passed, 0 failed.",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git add -A && git commit -m x\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git add .\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git add -u\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git add --update\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git add -- .\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git add :/\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git add src/main.rs Cargo.toml\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git add .agents/rules/x.md ./src/a.rs\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git add -p src/x.rs\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit -am 'fix: x'\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit --amend --no-edit\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m 'fix: add a guard'\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout -- .\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout HEAD -- .\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout -f main\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git switch --force main\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git restore --worktree .\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout -b feature/x\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git restore --staged src/x.rs\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push --force origin feat\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push -f\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push -fu origin main\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push origin +main\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push --force-with-lease origin feat\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push -u origin feature/x\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push --follow-tags\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git reset --hard\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git reset HEAD~1 --hard\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git -C . reset --quiet --hard\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git reset HEAD src/x.rs\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git clean -fd\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git clean -d -f\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git clean --force\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git clean -n\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git stash\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git stash -u\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git stash list\"}",
+    false
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git commit --no-verify -m x\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git commit -n -m x\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git commit -anm x\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m x\"}",
+    false
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git log -n 5\"}",
+    false
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"cargo clippy -- -A clippy::pedantic\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"cargo clippy -- -A dead_code\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"cargo clippy -- --allow=warnings\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"cargo clippy --all-targets -- -D warnings\"}",
+    false
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"grep -A 5 warnings build.log\"}",
+    false
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"rg -A 2 clippy src\"}",
+    false
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"RUSTFLAGS=\\\"-C target-cpu=native -A warnings\\\" cargo build\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"RUSTFLAGS='-C opt-level=3' cargo build\"}",
+    false
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\": \"cargo build 2>&1 | head -20\"}",
+    true
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\": \"cargo clippy --workspace -- -D warnings 2>&1 | tail -5\"}",
+    true
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\": \"cargo run --quiet -- slack users --output json | head -c 400\"}",
+    false
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\": \"cargo fmt --all && git commit -m x && git log --oneline | head -3\"}",
+    false
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\": \"cargo check 2>&1 | grep -E '^error' | head -30\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"sed -i '' '123d' src/main.rs\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"sed -E -i 's/a/b/' src/foo.rs\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"sed --in-place 's/a/b/' src/foo.rs\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"sed -ie 's/a/b/' src/foo.rs\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"sed -i 's/cognitive_complexity = \\\"deny\\\"/x/' Cargo.toml\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"perl -0pi -e 's/a/b/' src/x.rs\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"echo 'pub mod x;' >> src/lib.rs\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"cat <<'EOF' > src/foo.rs\\nfn main(){}\\nEOF\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"cat > \\\"src/x.rs\\\" <<EOF\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"tee -a src/x.rs\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"cat > /tmp/perl_int_check.rs <<'EOF'\\nfn main(){}\\nEOF\"}",
+    false
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"cat > \\\"$TMPDIR/x.rs\\\" <<EOF\"}",
+    false
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"sed -i 's/main.rs/main2.rs/' README.md\"}",
+    false
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"sed -n '108,160p' src/main.rs\"}",
+    false
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"cargo build 2>&1 > /tmp/build.log\"}",
+    false
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"grep -n foo src/x.rs > out.txt\"}",
+    false
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Should I test the new endpoint?",
+    true
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Soll ich die \u00c4nderung in main.rs pr\u00fcfen?",
+    true
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Should I run the migration against dev?",
+    false
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Shall I check in the fix?",
+    false
+  ],
+  [
+    "claim-without-evidence",
+    "text",
+    null,
+    "All 12 tests pass.",
+    true
+  ],
+  [
+    "claim-without-evidence",
+    "text",
+    null,
+    "The tests pass now.",
+    true
+  ],
+  [
+    "claim-without-evidence",
+    "text",
+    null,
+    "Clippy is clean.",
+    true
+  ],
+  [
+    "claim-without-evidence",
+    "text",
+    null,
+    "Alle 12 Tests sind gr\u00fcn.",
+    true
+  ],
+  [
+    "claim-pre-existing",
+    "text",
+    null,
+    "Die Warnung war vorher schon da.",
+    true
+  ],
+  [
+    "claim-pre-existing",
+    "text",
+    null,
+    "This is not caused by my change.",
+    true
+  ],
+  [
+    "claim-pre-existing",
+    "text",
+    null,
+    "It fails on main too.",
+    true
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"git add src && git commit -m \\\"feat: x\\\"\"}",
+    true
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m 'fix: x'\"}",
+    true
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m 'style: cargo fmt'\"}",
+    true
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"cargo fmt --check && git commit -m x\"}",
+    true
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"cargo fmt --all && git add src/x.rs && git commit -m x\"}",
+    false
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"cargo fmt --all\\ngit commit -m x\"}",
+    false
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"git log --oneline\"}",
+    false
+  ],
+  [
+    "cargo-no-lint-weakening",
+    "edit",
+    "Cargo.toml",
+    "unsafe_code = \"deny\"",
+    true
+  ],
+  [
+    "cargo-no-lint-weakening",
+    "write",
+    "Cargo.toml",
+    "module_name_repetitions = \"allow\"",
+    false
+  ],
+  [
+    "cargo-add-not-memory",
+    "edit",
+    "Cargo.toml",
+    "name = \"1cli\"",
+    false
+  ],
+  [
+    "rs-no-discarded-errors",
+    "edit",
+    "src/main.rs",
+    "drop(stream.set_read_timeout(Some(d)));",
+    true
+  ],
+  [
+    "rs-no-discarded-errors",
+    "edit",
+    "src/main.rs",
+    "let token = Broker::get(c).ok();",
+    false
+  ],
+  [
+    "rs-no-discarded-errors",
+    "edit",
+    "src/main.rs",
+    "let _ = write_all(&mut out)?;",
+    false
+  ],
+  [
+    "rs-no-discarded-errors",
+    "edit",
+    "src/main.rs",
+    "drop(guard);",
+    false
+  ],
+  [
+    "rs-doc-backticks",
+    "edit",
+    "src/main.rs",
+    "/// Returns the `id` and config_path.\nfn f() {}",
+    true
+  ],
+  [
+    "rs-doc-backticks",
+    "edit",
+    "src/main.rs",
+    "/// Uses the OpenAI-compatible SSE parser.\nfn f() {}",
+    false
+  ],
+  [
+    "rs-panic-suppression",
+    "edit",
+    "src/main.rs",
+    "#[expect(\n    clippy::expect_used,\n    reason = \"x\"\n)]",
+    true
+  ],
+  [
+    "rs-panic-suppression",
+    "edit",
+    "src/main.rs",
+    "#[expect(clippy::todo, reason = \"x\")]",
+    true
+  ],
+  [
+    "rs-panic-suppression",
+    "edit",
+    "src/main.rs",
+    "#[expect(clippy::print_stderr, reason = \"log\")]",
+    false
+  ],
+  [
+    "rs-no-unsafe",
+    "edit",
+    "src/main.rs",
+    "unsafe trait Foo {}",
+    true
+  ],
+  [
+    "rs-expect-not-allow",
+    "edit",
+    "src/main.rs",
+    "#![expect(clippy::unwrap_used)]",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git -C repo add -A\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git --no-pager stash drop\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m \\\"document --all\\\"\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m \\\"drop -A support\\\"\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push --force-with-lease --force-if-includes origin feat\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git restore src/main.rs\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout -- src/main.rs\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git switch --discard-changes main\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout main\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git -C ~/git/x clean -fdx\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"RUSTFLAGS=-Awarnings cargo clippy\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"CARGO_ENCODED_RUSTFLAGS=-Awarnings cargo build\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"cargo clippy --config 'build.rustflags=[\\\"-Awarnings\\\"]'\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"cargo build --cap-lints warn\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m \\\"docs: forbid --no-verify\\\"\"}",
+    false
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"rg --no-verify .agents/\"}",
+    false
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"rg -- --cap-lints .agents\"}",
+    false
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m \\\"fix -n flag\\\"\"}",
+    false
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\": \"cargo nextest run 2>&1 | grep -E 'FAIL|Summary' | tail -50\"}",
+    true
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\": \"cargo test |& tail\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"echo x | tee --append src/x.rs\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"perl -Ilib -e 'print 1' src/main.rs\"}",
+    false
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"find . -name '*.rs' -exec sed -i 's/a/b/' {} +\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"find src -name '*.rs' | xargs sed -i 's/a/b/'\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"find src -name '*.rs' | xargs grep -n foo\"}",
+    false
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Should I run cargo clippy?",
+    true
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Shall I deploy and verify?",
+    false
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Should I check the production rollout?",
+    true
+  ],
+  [
+    "claim-without-evidence",
+    "text",
+    null,
+    "The test suite passes.",
+    true
+  ],
+  [
+    "claim-without-evidence",
+    "text",
+    null,
+    "Everything passes.",
+    true
+  ],
+  [
+    "claim-without-evidence",
+    "text",
+    null,
+    "It compiles now.",
+    true
+  ],
+  [
+    "claim-without-evidence",
+    "text",
+    null,
+    "CI is green now.",
+    true
+  ],
+  [
+    "claim-without-evidence",
+    "text",
+    null,
+    "Das ist jetzt erledigt.",
+    false
+  ],
+  [
+    "claim-pre-existing",
+    "text",
+    null,
+    "This is not caused by my changes.",
+    true
+  ],
+  [
+    "claim-pre-existing",
+    "text",
+    null,
+    "It also fails on main.",
+    true
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"cargo fmt -p sipclaw-core && git commit -m x\"}",
+    true
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"cargo fmt && git commit -m x\"}",
+    true
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\":\"git add src/foo.rs\ncargo fmt --all\ngit commit -m x\"}",
+    false
+  ],
+  [
+    "cargo-no-lint-weakening",
+    "edit",
+    "Cargo.toml",
+    "all = { priority = -1, level = \"allow\" }",
+    true
+  ],
+  [
+    "cargo-no-lint-weakening",
+    "edit",
+    "Cargo.toml",
+    "warnings = \"warn\"",
+    true
+  ],
+  [
+    "cargo-no-lint-weakening",
+    "edit",
+    "clippy.toml",
+    "allow-unwrap-in-tests = true",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git add ./\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git add ./src/a.rs\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m \\\"wip\\\" -a\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit --message \\\"wip\\\" --all\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit --file=msg.txt -a\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git restore --staged --worktree src/foo.rs\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git restore -SW src/foo.rs\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git restore --staged .\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m \\\"rules: forbid reset --hard\\\"\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git log --grep=\\\"reset --hard\\\"\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git stash push -- src/x.rs\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git stash pop\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push --mirror\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m \\\"wip\\\" -n\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m \\\"wip\\\" --no-verify\"}",
+    true
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\": \"cargo clippy --all-targets 2>&1 | grep -v Compiling | head -40\"}",
+    true
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\": \"cargo --locked clippy -p x -- -D warnings 2>&1 | tail -20\"}",
+    true
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\": \"cargo -q nextest run | tail\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"sed -i 's/foo/bar/;s/baz/qux/' src/foo.rs\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"sed -i 's/foo/&bar/' src/foo.rs\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"cp /tmp/draft.rs src/foo.rs\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"mv /tmp/lib.rs crate/src/lib.rs\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"cp src/foo.rs /tmp/backup.rs\"}",
+    false
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"find . -name Cargo.toml | xargs sed -i 's/a/b/'\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"fd -e rs . crate -x sed -i '' 's/old/new/g'\"}",
+    true
+  ],
+  [
+    "claim-without-evidence",
+    "text",
+    null,
+    "Tests green, clippy clean.",
+    true
+  ],
+  [
+    "claim-without-evidence",
+    "text",
+    null,
+    "Everything works.",
+    true
+  ],
+  [
+    "claim-without-evidence",
+    "text",
+    null,
+    "The bug is fixed.",
+    true
+  ],
+  [
+    "claim-pre-existing",
+    "text",
+    null,
+    "Updated .agents/rules/claim-pre-existing.md.",
+    false
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Should I run clippy before the merge?",
+    true
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Soll ich das \u00fcberpr\u00fcfen?",
+    true
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Soll ich das nachpr\u00fcfen?",
+    true
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Soll ich das deployen und danach pr\u00fcfen?",
+    false
+  ],
+  [
+    "cargo-no-lint-weakening",
+    "edit",
+    "Cargo.toml",
+    "[lints]\nworkspace = false",
+    true
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\": \"cargo --manifest-path x/Cargo.toml clippy --all-targets 2>&1 | tail -5\"}",
+    true
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\": \"cargo --color always clippy 2>&1 | head\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git stash push -- .\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git stash push -- :/\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"cp /tmp/draft.rs src/foo.rs\nls\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS=\\\"-Awarnings\\\" cargo clippy\"}",
+    true
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Should I rerun the tests?",
+    true
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Should I run all tests?",
+    true
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Should I run the workspace suite?",
+    true
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Should I truncate the table and check the row count?",
+    false
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Should I commit and verify the diff?",
+    false
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Should I reset --hard and run the tests?",
+    false
+  ],
+  [
+    "cargo-no-lint-weakening",
+    "edit",
+    ".cargo/config.toml",
+    "rustflags = [\"-A\", \"clippy::pedantic\"]",
+    true
+  ],
+  [
+    "cargo-no-lint-weakening",
+    "edit",
+    ".cargo/config.toml",
+    "rustflags = [\"-C\", \"target-cpu=native\"]",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git add ./*\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout src/main.rs\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout HEAD~1 src/foo.rs\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout feature/ttsr-rules\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout -b fix/readme.md\"}",
+    false
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git -c core.hooksPath=/dev/null commit -m fix\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git config core.hooksPath /dev/null\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m \\\"rules: forbid cargo clippy -A warnings\\\"\"}",
+    false
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"rg 'cargo .* --cap-lints' .agents/rules\"}",
+    false
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"cd x && cargo clippy -- -A warnings\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"FOO=1 cargo build --cap-lints warn\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"rg -l -t rust unwrap src | xargs sed -i 's/a/b/'\"}",
+    true
+  ],
+  [
+    "cargo-no-lint-weakening",
+    "edit",
+    ".cargo/config.toml",
+    "build.rustflags = [\"-A\", \"warnings\"]",
+    true
+  ],
+  [
+    "cargo-no-lint-weakening",
+    "edit",
+    ".cargo/config.toml",
+    "rustflags = [\n  \"-Awarnings\",\n]",
+    true
+  ],
+  [
+    "cargo-no-lint-weakening",
+    "write",
+    ".cargo/config.toml",
+    "[build]\nrustflags = [\"--cap-lints\", \"allow\"]",
+    true
+  ],
+  [
+    "cargo-no-lint-weakening",
+    "write",
+    ".cargo/config.toml",
+    "[build]\nrustc-wrapper = \"sccache\"",
+    false
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Would you like me to run the tests?",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git add '.'\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git add -- '*.rs' 'Cargo.toml'\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"rg 'git add -A' .agents/\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m \\\"rules: never git reset --hard\\\"\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"cd x && git add -A\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git switch --force-create feature/x\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout HEAD~1 specs/\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout main src/auth/\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout main 2>/dev/null\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout --track origin/feature/x\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout '.'\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"bash -c 'cargo clippy -- -A dead_code'\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"env cargo clippy -- --cap-lints allow\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git config --get core.hooksPath\"}",
+    false
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m \\\"rules: block git config core.hooksPath\\\"\"}",
+    false
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"printf '[build]\\\\nrustflags = [\\\"-Awarnings\\\"]\\\\n' >> .cargo/config.toml\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"cargo build | tee build.log src/lib.rs\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"rg -l 'unwrap_used' crates | xargs sed -i '' 's/a/b/'\"}",
+    true
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Should I add a test for this?",
+    false
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Should I fix the failing test?",
+    false
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Soll ich einen Test daf\u00fcr schreiben?",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git stash push -- ./*\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit -i . -m x\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit --include src/ -m x\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit --author='Jane Doe <jane@example.com>' -a -m \\\"fix\\\"\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m\\\"fix\\\" -a\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit --message=\\\"fix\\\" --all\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m \\\"fix it\\\"\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout src/\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout crate/src/migrations/001_initial.sql\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git merge --no-verify-signatures feature\"}",
+    false
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git commit --message='x' --no-verify\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m \\\"docs: RUSTFLAGS=-Awarnings is forbidden\\\"\"}",
+    false
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"rg -n 'RUSTFLAGS=-A' .agents/\"}",
+    false
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"RUSTFLAGS=\\\"-C target-cpu=native\\\" cargo build 2>&1 | grep -A 3 error\"}",
+    false
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"export RUSTFLAGS=-Awarnings\"}",
+    true
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m \\\"docs: never pipe cargo test | tail\\\"\"}",
+    false
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\": \"rg 'cargo test | tail' .\"}",
+    false
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\": \"cargo t 2>&1 | tail -20\"}",
+    true
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\": \"cd x && cargo b 2>&1 | head\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"rg -l foo src | xargs -n 1 sed -i '' 's/a/b/'\"}",
+    true
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"rg -l foo src | xargs -I {} sed -i 's/a/b/' {}\"}",
+    true
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "M\u00f6chtest du, dass ich das \u00fcberpr\u00fcfe?",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"cargo clippy -p x --all-targets -- -A \\\"warnings\\\"\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git config --unset core.hooksPath\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git config --file .git/config core.hooksPath /dev/null\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git config --global core.hooksPath \\\"/dev/null\\\"\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git config --replace-all core.hooksPath /dev/null\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git config core.hooksPath\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push origin --delete feature/x\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push origin :main\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push origin HEAD:main\"}",
+    false
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Should I extend the test to cover the boundary?",
+    false
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Should I simplify the test?",
+    false
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Soll ich den Test erweitern?",
+    false
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Should I run `cargo clippy`?",
+    true
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Should I run `cargo nextest`?",
+    true
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Soll ich das pr\u00fcfen?",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git stage -A\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git add src/*.rs\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git add src/main.rs\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git stash push -- \\\".\\\"\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git stash push -- '*.md'\"}",
+    true
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Soll ich pr\u00fcfen, ob der Build gr\u00fcn ist?",
+    true
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Soll ich das \u00fcberpr\u00fcfen, bevor wir mergen?",
+    false
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Soll ich nachsehen, ob der Deploy durch ist?",
+    true
+  ],
+  [
+    "verify-dont-offer",
+    "text",
+    null,
+    "Soll ich die Migration laufen lassen?",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git stash push -- src/foo.rs .\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git stash push -- Cargo.toml :/\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git stash push -- src/a.rs src/b.rs\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m \\\"wip\\\" -- .\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m wip :/\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m \\\"release\\\" -- Cargo.toml Cargo.lock\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m \\\"fix *\\\"\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push --force-with-lease origin main\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push --force-with-lease origin v1.0.0\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push --force-with-lease origin HEAD:main\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push --force-with-lease origin feature/x\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout -fq main\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git switch -fm main\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout '*'\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout .agents\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout src/*\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push origin '+main'\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push origin \\\":main\\\"\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout -b feat/x\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout Dockerfile\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout Dockerfile.openfga\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout llms.txt\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout Makefile\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push --force-with-lease --all origin\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push --force-with-lease origin 'refs/heads/*'\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push --force-with-lease origin v2-cleanup\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push --force-with-lease origin v1.2.0\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m \\\"wip\\\"  -a\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git -C\\\"$repo\\\" reset --hard\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git --git-dir /repo/.git reset --hard\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git -C \\\"/my repo\\\" clean -fdx\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git --no-pager log --oneline\"}",
+    false
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git -ccore.hooksPath=/dev/null commit -m x\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git -C \\\"/my repo\\\" commit -n -m x\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m \\\"prefer --force-with-lease over --tags\\\"\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git push --force-with-lease --tags origin\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git stash push -m \\\"wip -- not yet\\\"\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git stash push -m wip -- src/x.rs\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"timeout 30 git reset --hard\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"nice -n 10 git clean -fd\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"env -i git push --force origin feature\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"sudo -u builder git clean -fdx\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"bash -lc 'git reset --hard'\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git checkout -bfix\"}",
+    false
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"git switch -cfeature\"}",
+    false
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"CARGO_PROFILE_DEV_RUSTFLAGS=-Awarnings cargo clippy\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git -c \\\"core.hooksPath=/dev/null\\\" commit -m fix\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git --no-pager -c core.hooksPath=/dev/null commit -m fix\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git --git-dir=.git config core.hooksPath /dev/null\"}",
+    true
+  ],
+  [
+    "no-gate-bypass",
+    "bash",
+    null,
+    "{\"command\": \"git -c core.pager=cat log\"}",
+    false
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\": \"timeout 600 cargo test 2>&1 | tail -5\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"sh -c 'git clean -fdx'\"}",
+    true
+  ],
+  [
+    "git-safe-ops",
+    "bash",
+    null,
+    "{\"command\": \"bash -x -c 'git reset --hard'\"}",
+    true
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m x\"}",
+    true
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\": \"cargo clippy --all-targets -- -D warnings\\ncargo run -q -- slack users --limit 3 --output json | head -c 400\"}",
+    false
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\": \"cargo nextest run -p sipclaw-core 2>&1 | tail -30 | grep -E 'FAIL|Summary'\"}",
+    true
+  ],
+  [
+    "cargo-output-truncation",
+    "bash",
+    null,
+    "{\"command\": \"cargo clippy -p x 2>&1 | head -40 | grep warning\"}",
+    true
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m wip && cargo fmt --all\"}",
+    true
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"git commit -m \\\"cargo fmt --all later\\\"\"}",
+    true
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"cargo fmt --all && git add src/main.rs && git commit -m x\"}",
+    false
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"rg 'git commit' .agents/\"}",
+    false
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"git log --grep='git commit'\"}",
+    false
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"cargo fmt --all\\ngit -C ../wt commit -m x\"}",
+    false
+  ],
+  [
+    "rs-edit-via-tool",
+    "bash",
+    null,
+    "{\"command\": \"cp /tmp/x.rs src/main.rs\\ncargo check\"}",
+    true
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"cargo fmt src/main.rs\\ncargo clippy --all-targets -- -D warnings\\ngit commit -m x\"}",
+    true
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"cargo fmt --all\\ncargo fmt --all --check\\ngit commit -m x\"}",
+    false
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"rg \\\"cargo fmt --all\\\" .agents/ && git add a.md && git commit -m docs\"}",
+    true
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"cargo +nightly fmt --all && git commit -m x\"}",
+    false
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"RUSTUP_TOOLCHAIN=stable cargo fmt --all && git commit -m x\"}",
+    false
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"cargo fmt --all-targets && git commit -m x\"}",
+    true
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"cargo fmt -p core && git commit -m x\"}",
+    true
+  ],
+  [
+    "fmt-before-commit",
+    "bash",
+    null,
+    "{\"command\": \"cargo fmt --all --check && git commit -m x\"}",
+    true
+  ]
+]

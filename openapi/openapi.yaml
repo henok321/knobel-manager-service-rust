@@ -1,0 +1,1021 @@
+openapi: 3.0.0
+info:
+  title: Knobel Manager API
+  version: 1.0.0
+  description: API for Knobel Manager Service
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+servers:
+  - url: /
+paths:
+  /health/live:
+    get:
+      operationId: livenessCheck
+      tags: [ Health ]
+      summary: Liveness probe - checks if the process is running
+      description: Returns 200 if the process is alive. No dependencies checked.
+      security: [ ]
+      responses:
+        '200':
+          description: Process is alive
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheckResponse'
+  /health/ready:
+    get:
+      operationId: readinessCheck
+      tags: [ Health ]
+      summary: Readiness probe - checks if the service can handle requests
+      description: Returns 200 with status "pass" if all dependencies are healthy. Returns 503 with status "fail" if critical dependencies are down.
+      security: [ ]
+      responses:
+        '200':
+          description: Service is ready to serve traffic (status "pass")
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheckDetailedResponse'
+        '503':
+          description: Service is not ready (status "fail")
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheckDetailedResponse'
+  /games:
+    get:
+      operationId: getGames
+      tags: [ Games ]
+      summary: List games owned by the caller
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Games list (can be empty)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GamesResponse'
+              examples:
+                empty:
+                  value: { "games": [ ] }
+                withGames:
+                  value: { "games": [ { "id": 1,"name": "Game 1","teamSize": 4,"tableSize": 4,"numberOfRounds": 2,"status": "setup","owners": [ { "gameId": 1,"ownerSub": "sub-1" } ] } ] }
+        '401':
+          description: Unauthorized - invalid or missing bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createGame
+      tags: [ Games ]
+      summary: Create a new game
+      security:
+        - bearerAuth: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GameCreateRequest'
+      responses:
+        '201':
+          description: Game created
+          headers:
+            Location:
+              description: URL of the created game
+              schema:
+                type: string
+                example: /games/1
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameResponse'
+        '400':
+          description: Invalid request
+  /games/{gameId}:
+    parameters:
+      - name: gameId
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: getGame
+      tags: [ Games ]
+      summary: Get game by ID
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Game found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameResponse'
+        '400':
+          description: Invalid gameId
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalidId:
+                  value: { "error": "Invalid gameId" }
+        '403':
+          description: Not owner of the game
+        '404':
+          description: Game not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  value: { "error": "Game not found" }
+    put:
+      operationId: updateGame
+      tags: [ Games ]
+      summary: Update an existing game
+      security:
+        - bearerAuth: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GameUpdateRequest'
+      responses:
+        '200':
+          description: Game updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameResponse'
+        '400':
+          description: Invalid request, including a status outside the enum
+        '403':
+          description: Not owner of the game
+        '404':
+          description: Game not found
+        '409':
+          description: >-
+            Status transition not allowed (setup -> in_progress -> completed,
+            and back to setup only while nothing is scored), the game is not
+            ready for the requested status, or team size, table size or the
+            number of rounds was changed after the tables were assigned
+    delete:
+      operationId: deleteGame
+      tags: [ Games ]
+      summary: Delete an existing game
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '204':
+          description: Game deleted
+        '403':
+          description: Not owner of the game
+        '404':
+          description: Game not found
+  /games/{gameId}/setup:
+    parameters:
+      - name: gameId
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: setupGame
+      tags: [ Games ]
+      summary: Setup game and assign tables for all rounds
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '204':
+          description: Game setup complete; tables assigned for all rounds
+        '400':
+          description: Invalid gameId
+        '403':
+          description: Not owner of the game
+        '404':
+          description: Game not found
+        '409':
+          description: >-
+            Game already started or completed, too few teams for the table size,
+            or the teams cannot be assigned to tables
+        '500':
+          description: Internal server error during table assignment
+    delete:
+      operationId: resetGameSetup
+      tags: [ Games ]
+      summary: >-
+        Reset the game setup and discard the assigned rounds and tables,
+        including the scores entered at those tables
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '204':
+          description: >-
+            Game setup reset; rounds, tables and the scores of those tables
+            discarded
+        '400':
+          description: Invalid gameId
+        '403':
+          description: Not owner of the game
+        '404':
+          description: Game not found
+        '409':
+          description: Game already started or completed
+        '500':
+          description: Internal server error while resetting the setup
+  /games/{gameId}/owners:
+    parameters:
+      - name: gameId
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: addOwner
+      tags: [ Games ]
+      summary: Add an owner to a game by email
+      security:
+        - bearerAuth: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddOwnerRequest'
+      responses:
+        '200':
+          description: Owner added; updated game returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameResponse'
+        '400':
+          description: Invalid request
+        '403':
+          description: Not owner of the game
+        '404':
+          description: Game not found
+        '409':
+          description: User is already an owner
+        '422':
+          description: No user found for the given email
+  /games/{gameId}/owners/{ownerSub}:
+    parameters:
+      - name: gameId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: ownerSub
+        in: path
+        required: true
+        schema:
+          type: string
+    delete:
+      operationId: removeOwner
+      tags: [ Games ]
+      summary: Remove an owner from a game
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Owner removed; updated game returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameResponse'
+        '403':
+          description: Not owner of the game
+        '404':
+          description: Game or owner not found
+        '409':
+          description: Cannot remove the last owner
+  /games/{gameId}/teams:
+    parameters:
+      - name: gameId
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: createTeam
+      tags: [ Teams ]
+      summary: Create a team
+      security:
+        - bearerAuth: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeamsRequest'
+      responses:
+        '201':
+          description: Team created
+          headers:
+            Location:
+              description: URL of the created team
+              schema:
+                type: string
+                example: /games/1/teams/1
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeamResponse'
+        '400':
+          description: Invalid request
+        '403':
+          description: Not owner of the game
+        '404':
+          description: Game not found
+        '409':
+          description: Game already started or completed, or setup already assigned and not yet reset
+  /games/{gameId}/teams/{teamId}:
+    parameters:
+      - name: gameId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: teamId
+        in: path
+        required: true
+        schema:
+          type: integer
+    put:
+      operationId: updateTeam
+      tags: [ Teams ]
+      summary: Update a team
+      security:
+        - bearerAuth: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeamsRequest'
+      responses:
+        '200':
+          description: Team updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeamResponse'
+        '400':
+          description: Invalid request
+        '403':
+          description: Not owner of the game
+        '404':
+          description: Team or game not found
+    delete:
+      operationId: deleteTeam
+      tags: [ Teams ]
+      summary: Delete a team
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '204':
+          description: Team deleted
+        '403':
+          description: Not owner of the game
+        '404':
+          description: Team or game not found
+        '409':
+          description: Game already started or completed, or setup already assigned and not yet reset
+  /games/{gameId}/teams/{teamId}/players:
+    parameters:
+      - name: gameId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: teamId
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: createPlayer
+      tags: [ Players ]
+      summary: Create player in a team
+      security:
+        - bearerAuth: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlayersRequest'
+      responses:
+        '201':
+          description: Player created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlayersResponse'
+        '400':
+          description: Invalid body
+        '403':
+          description: Not owner of the game
+        '404':
+          description: Team or game not found
+        '409':
+          description: Game already started or completed, or setup already assigned and not yet reset
+  /games/{gameId}/teams/{teamId}/players/{playerId}:
+    parameters:
+      - name: gameId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: teamId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: playerId
+        in: path
+        required: true
+        schema:
+          type: integer
+    put:
+      operationId: updatePlayer
+      tags: [ Players ]
+      summary: Update player
+      security:
+        - bearerAuth: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlayersRequest'
+      responses:
+        '200':
+          description: Player updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlayersResponse'
+        '403':
+          description: Not owner of the game
+        '404':
+          description: Player or team not found
+    delete:
+      operationId: deletePlayer
+      tags: [ Players ]
+      summary: Delete player
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '204':
+          description: Player deleted
+        '403':
+          description: Not owner of the game
+        '404':
+          description: Player or team not found
+        '409':
+          description: Game already started or completed, or setup already assigned and not yet reset
+  /games/{gameId}/tables:
+    parameters:
+      - name: gameId
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: getGameTables
+      tags: [ Tables ]
+      summary: List all tables for a game across rounds
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Tables found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TablesResponse'
+        '400':
+          description: Invalid gameId
+        '403':
+          description: Not owner of the game
+        '404':
+          description: Game not found
+  /games/{gameId}/rounds/{roundNumber}/tables:
+    parameters:
+      - name: gameId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: roundNumber
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: getTables
+      tags: [ Tables ]
+      summary: List tables for a round
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Tables found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TablesResponse'
+        '400':
+          description: Invalid path parameters
+        '403':
+          description: Not owner of the game
+        '404':
+          description: Game or round not found
+  /games/{gameId}/rounds/{roundNumber}/tables/{tableNumber}:
+    parameters:
+      - name: gameId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: roundNumber
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: tableNumber
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: getTable
+      tags: [ Tables ]
+      summary: Get a table by number in round
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Table found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableResponse'
+        '400':
+          description: Invalid path parameters
+        '403':
+          description: Not owner of the game
+        '404':
+          description: Round or table not found
+  /games/{gameId}/rounds/{roundNumber}/tables/{tableNumber}/scores:
+    parameters:
+      - name: gameId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: roundNumber
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: tableNumber
+        in: path
+        required: true
+        schema:
+          type: integer
+    put:
+      operationId: updateScores
+      tags: [ Scores ]
+      summary: Update scores for a table
+      security:
+        - bearerAuth: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScoresRequest'
+      responses:
+        '200':
+          description: Updated table with new scores
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableResponse'
+        '400':
+          description: Invalid request body or path params
+        '403':
+          description: Not owner of the game
+        '404':
+          description: Game, round, or table not found
+        '409':
+          description: Game is not in progress; scores can only be entered while it runs
+  /games/{gameId}/audit:
+    parameters:
+      - name: gameId
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: getAuditLog
+      tags: [ Audit ]
+      summary: List audit events for a game, newest first
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: Audit events found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditResponse'
+        '400':
+          description: Invalid gameId
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not owner of the game
+        '404':
+          description: Game not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+tags:
+  - name: Health
+    description: Health check
+  - name: Games
+    description: Game management
+  - name: Teams
+    description: Team management
+  - name: Players
+    description: Player management
+  - name: Tables
+    description: Tables per round
+  - name: Scores
+    description: Table scores
+  - name: Audit
+    description: Per-game audit log
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [ error ]
+    GameOwner:
+      type: object
+      properties:
+        gameId:
+          type: integer
+          example: 1
+        ownerSub:
+          type: string
+          example: sub-1
+        email:
+          type: string
+          description: Resolved live from Firebase; absent if the user cannot be resolved.
+          example: owner@example.org
+      required: [ gameId, ownerSub ]
+    AddOwnerRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          example: owner@example.org
+      required: [ email ]
+    Player:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Player 1
+        teamId:
+          type: integer
+          example: 1
+      required: [ id, name, teamId ]
+    Team:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Team A
+        gameId:
+          type: integer
+          example: 1
+        players:
+          type: array
+          items:
+            $ref: '#/components/schemas/Player'
+      required: [ id, name, gameId ]
+    Table:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10
+        tableNumber:
+          type: integer
+          example: 1
+        roundId:
+          type: integer
+          example: 5
+        players:
+          type: array
+          items:
+            $ref: '#/components/schemas/Player'
+        scores:
+          type: array
+          items:
+            $ref: '#/components/schemas/Score'
+      required: [ id, tableNumber, roundId ]
+    Score:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 100
+        playerId:
+          type: integer
+          example: 1
+        tableId:
+          type: integer
+          example: 10
+        score:
+          type: integer
+          example: 6
+      required: [ id, playerId, tableId, score ]
+    GameRound:
+      type: object
+      description: >-
+        Round skeleton returned as part of game structure. Tables and scores
+        are loaded lazily via the per-round tables endpoints, not embedded here.
+      properties:
+        id:
+          type: integer
+        gameId:
+          type: integer
+        roundNumber:
+          type: integer
+        status:
+          $ref: '#/components/schemas/RoundStatus'
+      required: [ id, gameId, roundNumber, status ]
+    Game:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Game 1
+        teamSize:
+          type: integer
+          example: 4
+        tableSize:
+          type: integer
+          example: 4
+        numberOfRounds:
+          type: integer
+          example: 2
+        status:
+          $ref: '#/components/schemas/GameStatus'
+        owners:
+          type: array
+          items:
+            $ref: '#/components/schemas/GameOwner'
+        teams:
+          type: array
+          items:
+            $ref: '#/components/schemas/Team'
+        rounds:
+          type: array
+          items:
+            $ref: '#/components/schemas/GameRound'
+      required:
+        - id
+        - name
+        - teamSize
+        - tableSize
+        - numberOfRounds
+        - status
+        - owners
+    GameCreateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        numberOfRounds:
+          type: integer
+        teamSize:
+          type: integer
+        tableSize:
+          type: integer
+      required: [ name, numberOfRounds, teamSize, tableSize ]
+    GameUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        numberOfRounds:
+          type: integer
+        teamSize:
+          type: integer
+        tableSize:
+          type: integer
+        status:
+          $ref: '#/components/schemas/GameStatus'
+      required: [ name, numberOfRounds, teamSize, tableSize ]
+    PlayersRequest:
+      type: object
+      properties:
+        name:
+          type: string
+      required: [ name ]
+    PlayersResponse:
+      type: object
+      properties:
+        player:
+          $ref: '#/components/schemas/Player'
+      required: [ player ]
+    TeamsRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        players:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlayersRequest'
+      required: [ name ]
+    ScoresRequest:
+      type: object
+      properties:
+        scores:
+          type: array
+          items:
+            type: object
+            properties:
+              playerId:
+                type: integer
+              score:
+                type: integer
+            required: [ playerId, score ]
+      required: [ scores ]
+    HealthCheckResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+      required: [ status ]
+    HealthCheckDetailedResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [ pass, fail ]
+          example: pass
+        checks:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              status:
+                type: string
+                enum: [ pass, fail ]
+              message:
+                type: string
+            required: [ status ]
+          example:
+            database:
+              status: pass
+            firebase:
+              status: pass
+      required: [ status ]
+    GamesResponse:
+      type: object
+      properties:
+        games:
+          type: array
+          items:
+            $ref: '#/components/schemas/Game'
+      required: [ games ]
+    GameResponse:
+      type: object
+      properties:
+        game:
+          $ref: '#/components/schemas/Game'
+      required: [ game ]
+    TeamResponse:
+      type: object
+      properties:
+        team:
+          $ref: '#/components/schemas/Team'
+      required: [ team ]
+    TablesResponse:
+      type: object
+      properties:
+        tables:
+          type: array
+          items:
+            $ref: '#/components/schemas/Table'
+      required: [ tables ]
+    TableResponse:
+      type: object
+      properties:
+        table:
+          $ref: '#/components/schemas/Table'
+      required: [ table ]
+    GameStatus:
+      type: string
+      enum: [ setup, in_progress, completed ]
+      example: setup
+    AuditAction:
+      type: string
+      enum: [ insert, update, delete ]
+      x-enum-varnames: [ AuditActionInsert, AuditActionUpdate, AuditActionDelete ]
+      example: update
+    AuditEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        entity:
+          type: string
+          description: Name of the changed database table.
+          example: scores
+        entityId:
+          type: string
+          example: "42"
+        action:
+          $ref: '#/components/schemas/AuditAction'
+        actorSub:
+          type: string
+          description: Firebase UID of the actor, or "system" for changes made outside a request.
+          example: sub-1
+        actorEmail:
+          type: string
+          description: Actor email as it was when the change was made, not resolved live.
+          example: owner@example.org
+        createdAt:
+          type: string
+          format: date-time
+        old:
+          type: object
+          additionalProperties: true
+          nullable: true
+          description: The row before the change; null on insert.
+          x-go-type: json.RawMessage
+        new:
+          type: object
+          additionalProperties: true
+          nullable: true
+          description: The row after the change; null on delete.
+          x-go-type: json.RawMessage
+      required: [ id, entity, entityId, action, actorSub, actorEmail, createdAt, old, new ]
+    AuditResponse:
+      type: object
+      properties:
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEvent'
+      required: [ events ]
+    RoundStatus:
+      type: string
+      enum: [ setup, in_progress, completed ]
+      example: in_progress

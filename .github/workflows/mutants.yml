@@ -1,0 +1,33 @@
+name: Mutants
+permissions:
+  contents: read
+# Full mutation run over the whole workspace. Manual only: it takes far too long for every PR.
+on:
+  workflow_dispatch:
+
+jobs:
+  mutants:
+    runs-on: ubuntu-latest
+    # 24 hours; self-hosted jobs may run up to 5 days, the 360-minute default is too short for every mutant.
+    timeout-minutes: 1440
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install cargo-mutants
+        run: |
+          curl -fsSL -o /tmp/cargo-mutants.tar.gz https://github.com/sourcefrog/cargo-mutants/releases/download/v27.1.0/cargo-mutants-x86_64-unknown-linux-gnu.tar.gz
+          echo "dfe6dc37d0342c891d2829b5a695aa57c2d0edecef7e7d0399a30cc6e206411e  /tmp/cargo-mutants.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/cargo-mutants.tar.gz -C "${CARGO_HOME:-$HOME/.cargo}/bin" cargo-mutants
+      # All cores but two, at least 4, at most 8, as in .github/mutants-in-diff.sh: each job is a separate cargo
+      # with its own threads, and cargo-mutants warns above 8 that jobs may overload the machine.
+      - run: |
+          jobs=$(($(nproc) - 2))
+          [ "$jobs" -ge 4 ] || jobs=4
+          [ "$jobs" -le 8 ] || jobs=8
+          cargo mutants --no-shuffle --jobs "$jobs" --workspace
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutants.out
+          path: mutants.out

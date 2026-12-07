@@ -1,0 +1,5 @@
+[
+["rs-test-assert-result", "edit", "src/main.rs", "assert!(matches!(x, Err(_)));", true],
+["rs-test-assert-result", "edit", "src/main.rs", "debug_assert!(matches!(x, Some(_)));", true],
+["rs-test-assert-result", "edit", "src/main.rs", "std::assert_matches!(r, Err(Error::NotFound { .. }));", false]
+]

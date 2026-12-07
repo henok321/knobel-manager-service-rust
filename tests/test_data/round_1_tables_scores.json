@@ -1,0 +1,246 @@
+{
+  "tables": [
+    {
+      "id": 1,
+      "tableNumber": 1,
+      "roundId": 1,
+      "scores": [
+        {
+          "id": 1,
+          "playerId": 1,
+          "tableId": 1,
+          "score": 5
+        },
+        {
+          "id": 2,
+          "playerId": 5,
+          "tableId": 1,
+          "score": 3
+        },
+        {
+          "id": 3,
+          "playerId": 9,
+          "tableId": 1,
+          "score": 2
+        },
+        {
+          "id": 4,
+          "playerId": 13,
+          "tableId": 1,
+          "score": 1
+        }
+      ],
+      "players": [
+        {
+          "id": 1,
+          "name": "Player 1",
+          "teamId": 1
+        },
+        {
+          "id": 5,
+          "name": "Player 5",
+          "teamId": 2
+        },
+        {
+          "id": 9,
+          "name": "Player 9",
+          "teamId": 3
+        },
+        {
+          "id": 13,
+          "name": "Player 13",
+          "teamId": 4
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "tableNumber": 2,
+      "roundId": 1,
+      "players": [
+        {
+          "id": 17,
+          "name": "Player 17",
+          "teamId": 5
+        },
+        {
+          "id": 21,
+          "name": "Player 21",
+          "teamId": 6
+        },
+        {
+          "id": 25,
+          "name": "Player 25",
+          "teamId": 7
+        },
+        {
+          "id": 29,
+          "name": "Player 29",
+          "teamId": 8
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "tableNumber": 3,
+      "roundId": 1,
+      "players": [
+        {
+          "id": 2,
+          "name": "Player 2",
+          "teamId": 1
+        },
+        {
+          "id": 6,
+          "name": "Player 6",
+          "teamId": 2
+        },
+        {
+          "id": 10,
+          "name": "Player 10",
+          "teamId": 3
+        },
+        {
+          "id": 14,
+          "name": "Player 14",
+          "teamId": 4
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "tableNumber": 4,
+      "roundId": 1,
+      "players": [
+        {
+          "id": 18,
+          "name": "Player 18",
+          "teamId": 5
+        },
+        {
+          "id": 22,
+          "name": "Player 22",
+          "teamId": 6
+        },
+        {
+          "id": 26,
+          "name": "Player 26",
+          "teamId": 7
+        },
+        {
+          "id": 30,
+          "name": "Player 30",
+          "teamId": 8
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "tableNumber": 5,
+      "roundId": 1,
+      "players": [
+        {
+          "id": 3,
+          "name": "Player 3",
+          "teamId": 1
+        },
+        {
+          "id": 7,
+          "name": "Player 7",
+          "teamId": 2
+        },
+        {
+          "id": 11,
+          "name": "Player 11",
+          "teamId": 3
+        },
+        {
+          "id": 15,
+          "name": "Player 15",
+          "teamId": 4
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "tableNumber": 6,
+      "roundId": 1,
+      "players": [
+        {
+          "id": 19,
+          "name": "Player 19",
+          "teamId": 5
+        },
+        {
+          "id": 23,
+          "name": "Player 23",
+          "teamId": 6
+        },
+        {
+          "id": 27,
+          "name": "Player 27",
+          "teamId": 7
+        },
+        {
+          "id": 31,
+          "name": "Player 31",
+          "teamId": 8
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "tableNumber": 7,
+      "roundId": 1,
+      "players": [
+        {
+          "id": 4,
+          "name": "Player 4",
+          "teamId": 1
+        },
+        {
+          "id": 8,
+          "name": "Player 8",
+          "teamId": 2
+        },
+        {
+          "id": 12,
+          "name": "Player 12",
+          "teamId": 3
+        },
+        {
+          "id": 16,
+          "name": "Player 16",
+          "teamId": 4
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "tableNumber": 8,
+      "roundId": 1,
+      "players": [
+        {
+          "id": 20,
+          "name": "Player 20",
+          "teamId": 5
+        },
+        {
+          "id": 24,
+          "name": "Player 24",
+          "teamId": 6
+        },
+        {
+          "id": 28,
+          "name": "Player 28",
+          "teamId": 7
+        },
+        {
+          "id": 32,
+          "name": "Player 32",
+          "teamId": 8
+        }
+      ]
+    }
+  ]
+}

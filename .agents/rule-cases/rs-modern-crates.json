@@ -1,0 +1,5 @@
+[
+["rs-modern-crates", "edit", "Cargo.toml", "chrono = { version = \"0.4\", default-features = false }", true],
+["rs-modern-crates", "edit", "Cargo.toml", "chrono-tz = \"0.10\"", false],
+["rs-modern-crates", "edit", "Cargo.toml", "jiff = \"0.2\"", false]
+]

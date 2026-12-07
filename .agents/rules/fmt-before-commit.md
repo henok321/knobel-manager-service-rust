@@ -1,0 +1,10 @@
+---
+description: "Run cargo fmt --all before git commit"
+condition:
+  - "^(?![\\s\\S]*(?:^|[|;&(\\n]|\\\\n|\":\\s*\")\\s*(?:(?:env(?:\\s+-\\S+)*|export|exec|nice(?:\\s+-n\\s*\\S+)?|time|timeout(?:\\s+-\\S+)*\\s+\\S+|sudo(?:\\s+-\\S+(?:\\s+[^\\s-]\\S*)?)*)\\s+|(?:ba|z)?sh(?:\\s+-[a-z]+)*?\\s+-[a-z]*c\\s+)?(?:\\\\?[\"'])?(?:[A-Z_][A-Z0-9_]*=\\S*\\s+)*cargo\\s+(?:\\+\\S+\\s+)?fmt\\b(?=(?:(?!\\\\n)[^;&|\\n])*?\\s--all(?![\\w-]))(?!(?:(?!\\\\n)[^;&|\\n])*?\\s--check\\b)[\\s\\S]*?(?:^|[|;&(\\n]|\\\\n|\":\\s*\")\\s*(?:(?:env(?:\\s+-\\S+)*|export|exec|nice(?:\\s+-n\\s*\\S+)?|time|timeout(?:\\s+-\\S+)*\\s+\\S+|sudo(?:\\s+-\\S+(?:\\s+[^\\s-]\\S*)?)*)\\s+|(?:ba|z)?sh(?:\\s+-[a-z]+)*?\\s+-[a-z]*c\\s+)?(?:\\\\?[\"'])?(?:[A-Z_][A-Z0-9_]*=\\S*\\s+)*git(?:\\s+(?:-[Cc]\\s*(?:\\\\\"[^\"\\n]*?\\\\\"|\"[^\"\\n]*\"|'[^'\\n]*'|\\S+)|-c\\S+|--[a-z-]+(?:=(?:\\\\\"[^\"\\n]*?\\\\\"|\"[^\"\\n]*\"|'[^'\\n]*'|\\S+)|\\s+(?!(?:add|stage|commit|checkout|switch|restore|push|reset|clean|stash|merge|rebase|config)\\b)[^\\s\\-]\\S*)?))*\\s+commit\\b)[\\s\\S]*?(?:^|[|;&(\\n]|\\\\n|\":\\s*\")\\s*(?:(?:env(?:\\s+-\\S+)*|export|exec|nice(?:\\s+-n\\s*\\S+)?|time|timeout(?:\\s+-\\S+)*\\s+\\S+|sudo(?:\\s+-\\S+(?:\\s+[^\\s-]\\S*)?)*)\\s+|(?:ba|z)?sh(?:\\s+-[a-z]+)*?\\s+-[a-z]*c\\s+)?(?:\\\\?[\"'])?(?:[A-Z_][A-Z0-9_]*=\\S*\\s+)*git(?:\\s+(?:-[Cc]\\s*(?:\\\\\"[^\"\\n]*?\\\\\"|\"[^\"\\n]*\"|'[^'\\n]*'|\\S+)|-c\\S+|--[a-z-]+(?:=(?:\\\\\"[^\"\\n]*?\\\\\"|\"[^\"\\n]*\"|'[^'\\n]*'|\\S+)|\\s+(?!(?:add|stage|commit|checkout|switch|restore|push|reset|clean|stash|merge|rebase|config)\\b)[^\\s\\-]\\S*)?))*\\s+commit\\b"
+scope: "tool:bash"
+---
+
+Run `cargo fmt --all` before a `git commit` that stages Rust files. Docs-, config- or rule-only commits need no Rust gate: re-run the commit unchanged. CI rejects any formatting drift, and rustfmt import ordering cannot be eyeballed. `cargo fmt --check` and a partial `cargo fmt -p <crate>` do not count.
+
+Pattern: `cargo fmt --all && git add <paths> && git commit -m "..."`. If `git status` lists Rust files you did not change, ask the user before running `cargo fmt --all`: it would rewrite their uncommitted work.

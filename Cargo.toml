@@ -1,0 +1,126 @@
+[workspace]
+# ponytail: single root package. Add member crates here; they inherit
+# `[workspace.lints]` via `[lints] workspace = true`.
+members = []
+resolver = "3"
+
+[package]
+name = "knobel-manager-service"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+axum = "0.8.9"
+base64 = "0.22"
+firebase-admin = "0.3.0"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.157"
+sqlx = { version = "0.9.1", features = ["runtime-tokio", "postgres"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "signal"] }
+tracing = { version = "0.1.44", default-features = false }
+tracing-subscriber = { version = "0.3.23", features = ["json"] }
+
+[lints]
+workspace = true
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+opt-level = 3
+panic = "abort"
+strip = true
+
+# cargo-mutants builds (.cargo/mutants.toml): no debug info makes every
+# mutant rebuild and test-binary link cheaper.
+[profile.mutants]
+inherits = "dev"
+debug = 0
+
+[dev-dependencies]
+http-body-util = "0.1.5"
+testcontainers = "0.27.3"
+testcontainers-modules = { version = "0.15", features = ["postgres"] }
+tower = { version = "0.5.3", features = ["util"] }
+
+[workspace.lints.rust]
+# `cargo kani` compiles the harnesses with `--cfg kani`, and every other build
+# (`cargo build`, `cargo test`, Clippy) parses the same `#[cfg(... kani)]` lines:
+# without this entry `unexpected_cfgs` (denied via `warnings`) rejects them.
+unexpected_cfgs = { level = "deny", check-cfg = ['cfg(kani)'] }
+warnings = "deny"
+unsafe_code = "forbid"
+unused_qualifications = "deny"
+missing_debug_implementations = "deny"
+# More allow-by-default rustc lints, denied on purpose. `dead_code_pub_in_binary` stays off:
+# the lib's unit-test target is a binary crate too, so every item only the integration
+# tests reach would fail as dead there. The bin itself is a thin wrapper over the lib.
+let_underscore_drop = "deny"
+elided_lifetimes_in_paths = "deny"
+redundant_lifetimes = "deny"
+unused_lifetimes = "deny"
+
+# Cargo's own lints (Rust 1.100+): an unused dependency or a manifest mistake fails the build.
+# Kani's pinned nightly cargo ignores only `[lints.cargo]` (unstable there) and warns about it.
+[workspace.lints.cargo]
+style = { level = "deny", priority = -1 }
+suspicious = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+nursery = { level = "deny", priority = -1 }
+cargo = { level = "deny", priority = -1 }
+# The groups above deny every lint Clippy assigns to all/pedantic/nursery/cargo. Below: restriction lints opted in and group lints allowed on purpose.
+# Panic tripwires
+unwrap_used = "deny"
+expect_used = "warn"
+panic = "warn"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "warn"
+string_slice = "warn"
+indexing_slicing = "warn"
+get_unwrap = "warn"
+unwrap_in_result = "warn"
+panic_in_result_fn = "warn"
+# Silent-failure tripwires
+let_underscore_must_use = "deny"
+unused_result_ok = "warn"
+map_err_ignore = "warn"
+assertions_on_result_states = "warn"
+# Async / concurrency tripwires
+rc_mutex = "warn"
+# Numeric correctness
+float_cmp_const = "warn"
+lossy_float_literal = "warn"
+as_conversions = "warn"
+# Bug-prone patterns
+mem_forget = "warn"
+dbg_macro = "deny"
+print_stdout = "warn"
+print_stderr = "warn"
+cognitive_complexity = "deny"
+# Clippy 1.100 restriction additions.
+exit = "warn"
+infinite_loop = "warn"
+mixed_read_write_in_expression = "warn"
+try_err = "warn"
+clone_on_ref_ptr = "warn"
+str_to_string = "warn"
+unnecessary_rest_pattern = "warn"
+redundant_test_prefix = "warn"
+# Suppressions must be deliberate: `#[expect(lint, reason = "...")]`, never `#[allow]`.
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+# Internal code, no public API: doc noise off.
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+cargo_common_metadata = "allow"
+multiple_crate_versions = "allow"
+# Nursery lints too noisy to pay off.
+option_if_let_else = "allow"
+significant_drop_tightening = "allow"
+too_long_first_doc_paragraph = "allow"
